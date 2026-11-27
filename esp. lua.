@@ -1,0 +1,98 @@
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local ESPEnabled = false
+local Highlights = {}
+
+-- GUI
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "GraffitiESP"
+GUI.ResetOnSpawn = false
+GUI.Parent = game:GetService("CoreGui")
+
+-- Logo mengambang
+local Logo = Instance.new("ImageButton")
+Logo.Name = "FloatingLogo"
+Logo.Size = UDim2.new(0, 65, 0, 65)
+Logo.Position = UDim2.new(0, 20, 0.4, 0)
+Logo.BackgroundTransparency = 1
+Logo.Image = "rbxassetid://YOUR_IMAGE_ID"
+Logo.Parent = GUI
+Logo.Draggable = true
+
+-- Panel
+local Panel = Instance.new("Frame")
+Panel.Size = UDim2.new(0, 180, 0, 100)
+Panel.Position = UDim2.new(0, 95, 0.4, 0)
+Panel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Panel.Visible = false
+Panel.Parent = GUI
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.BackgroundTransparency = 1
+Title.Text = "GRAFFITI ESP"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.TextScaled = true
+Title.Parent = Panel
+
+local Toggle = Instance.new("TextButton")
+Toggle.Size = UDim2.new(0.8, 0, 0, 40)
+Toggle.Position = UDim2.new(0.1, 0, 0.45, 0)
+Toggle.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+Toggle.Text = "ESP : OFF"
+Toggle.TextColor3 = Color3.new(1, 1, 1)
+Toggle.Parent = Panel
+
+Logo.MouseButton1Click:Connect(function()
+    Panel.Visible = not Panel.Visible
+end)
+
+-- ESP
+local function createESP(player)
+    if player == LocalPlayer then return end
+
+    local function setup(character)
+        if Highlights[player] then
+            Highlights[player]:Destroy()
+        end
+
+        local highlight = Instance.new("Highlight")
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.FillTransparency = 0.5
+        highlight.Enabled = ESPEnabled
+        highlight.Parent = character
+
+        Highlights[player] = highlight
+    end
+
+    if player.Character then
+        setup(player.Character)
+    end
+
+    player.CharacterAdded:Connect(setup)
+end
+
+for _, player in ipairs(Players:GetPlayers()) do
+    createESP(player)
+end
+
+Players.PlayerAdded:Connect(createESP)
+
+Toggle.MouseButton1Click:Connect(function()
+    ESPEnabled = not ESPEnabled
+
+    Toggle.Text = ESPEnabled and "ESP : ON" or "ESP : OFF"
+
+    Toggle.BackgroundColor3 = ESPEnabled
+        and Color3.fromRGB(30, 160, 60)
+        or Color3.fromRGB(180, 30, 30)
+
+    for _, highlight in pairs(Highlights) do
+        if highlight then
+            highlight.Enabled = ESPEnabled
+        end
+    end
+end)
